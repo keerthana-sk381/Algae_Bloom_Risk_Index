@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AlgaeBloom Risk Index</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="brand">AlgaeBloom Risk Index <small>| Environmental Chemistry Project</small></div>
+<nav id="nav"></nav>
+</header>
+<main>
+
+<section id="home">
+<h1>Interactive Eutrophication Risk Overview</h1>
+<div class="grid">
+<div class="card"><h2>1. Project introduction</h2>
+<p>Fertilizer runoff carries nitrogen and phosphorus into ponds, canals and lakes. The nutrients feed algal blooms; when the algae die, bacteria use up dissolved oxygen (DO) and fish can die. This tool turns four easy measurements into a transparent bloom probability, an oxygen-depletion estimate and a colour-coded risk level.</p>
+<p class="note">Easwari Engineering College (Autonomous), Dept. of Chemistry · Environmental Chemistry (2321CYB102T) · Staff in charge: Dr. N V Prabhu</p></div>
+<div class="card"><h2>2. Key project metrics</h2>
+<div class="m"><div><b>5</b><span>Sampling sites</span></div><div><b>16</b><span>Samples scored</span></div><div><b>7.2 : 1</b><span>Redfield N : P (mass)</span></div><div><b>5</b><span>Weighted scores</span></div></div></div>
+<div class="card"><h2>3. Latest analysed sample</h2>
+<div class="row"><svg id="g1" viewBox="0 0 200 120" width="190"></svg>
+<div id="latest"></div></div></div>
+<div class="card"><h2>4. Navigate</h2>
+<button class="btn" data-go="analyzer">Analyze new water sample</button>
+<button class="btn" style="background:var(--b2)" data-go="data">View analysis report</button></div>
+</div>
+<p class="note">Developed for Environmental Chemistry educational purposes. Simplified simulation, not a regulatory assessment.</p>
+</section>
+
+<section id="analyzer">
+<h1>Interactive Eutrophication Risk Analyzer</h1>
+<div class="grid">
+<div class="card"><h2>1. Input water sample parameters</h2>
+<div id="inputs"></div>
+<div id="warns"></div>
+<button class="btn" id="go">Analyze Water Quality Risk</button>
+<p class="note" style="margin-top:10px">Load a site from the study:</p><div id="presets"></div></div>
+<div class="card"><h2>2. Predicted algae bloom risk</h2>
+<div style="text-align:center"><svg id="g2" viewBox="0 0 200 120" width="260"></svg><div id="riskpill"></div></div>
+<div class="m" style="margin-top:12px" id="kpi"></div>
+<p id="interp" style="margin:12px 0 4px"></p>
+<p id="advice" style="margin:4px 0"></p></div>
+<div class="card"><h2>Score breakdown (0 to 1)</h2><div id="scores"></div></div>
+<div class="card"><h2>Nutrient comparison</h2><svg id="nc" viewBox="0 0 320 170" width="100%"></svg>
+<p class="note">Measured value as % of the high reference (N 3 ppm, P 0.2 ppm). 100% = score saturated.</p></div>
+</div>
+<div class="card"><h2>Analysis history (this session)</h2><div class="scroll"><table id="hist"></table></div></div>
+</section>
+
+<section id="data">
+<h1>Water Quality Analysis Report</h1>
+<div class="card"><h2>Bloom probability by site</h2><svg id="c82" viewBox="0 0 400 190" width="100%"></svg>
+<div class="note">Light bars: dry weather. Dark bars: 24 h after rain. Dashed lines: 30% and 60% risk limits.</div></div>
+<div class="grid">
+<div class="card"><h2>Dry weather</h2><div class="scroll"><table id="t81"></table></div></div>
+<div class="card"><h2>24 h after rain</h2><div class="scroll"><table id="t82"></table></div></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>Six-week monitoring at S2 (farm drainage channel)</h2><svg id="c83" viewBox="0 0 400 190" width="100%"></svg>
+<div class="scroll"><table id="t83"></table></div></div>
+<div class="card"><h2>Calculation engine test cases (live)</h2><div class="scroll"><table id="t92"></table></div></div>
+</section>
+
+<section id="about">
+<h1>About the Model</h1>
+<div class="card"><h2>Scores (each limited to 0–1)</h2>
+<div class="scroll"><table><tr><th>Score</th><th>Formula</th><th>Weight</th></tr>
+<tr><td>Nitrogen Ns</td><td>N / 3</td><td>0.25</td></tr>
+<tr><td>Phosphorus Ps</td><td>P / 0.2</td><td>0.30</td></tr>
+<tr><td>Temperature Ts</td><td>(T − 15) / 15</td><td>0.15</td></tr>
+<tr><td>Oxygen Os</td><td>(8 − DO) / 6</td><td>0.10</td></tr>
+<tr><td>Ratio Rs</td><td>1 − |N:P − 7.2| / 7.2</td><td>0.20</td></tr></table></div>
+<p><b>Probability (%)</b> = 100 × (0.25 Ns + 0.30 Ps + 0.15 Ts + 0.10 Os + 0.20 Rs)<br>
+<b>Oxygen depletion</b> = 0.5 × (Probability / 100) × DO; predicted DO = DO − depletion.</p>
+<p>Risk: below 30% Low (monthly monitoring) · 30–60% Moderate (weekly monitoring, delay fertilizer before rain) · above 60% High (daily DO checks, stop nutrient inflow, aerate, inform authorities).</p>
+<p class="note">Redfield ratio: C : N : P = 106 : 16 : 1 by atoms, which is about 7.2 : 1 N : P by mass. Weights and limits are simplified teaching assumptions that assume sufficient light, still water and bioavailable nutrients.</p></div>
+<div class="card"><h2>Sensor-based verification (ESP32 module)</h2>
+<p>Algae/chlorophyll, turbidity, pH, DO and temperature sensors verify the prediction. A High prediction is considered verified when at least three of four indicators agree:</p>
+<ul><li>Chlorophyll-a ≥ 10 µg/L and rising</li><li>Turbidity up more than 50% from baseline</li><li>pH ≥ 8.5</li><li>Early-morning DO below 5 ppm with large day–night swing</li></ul></div>
+<div class="card"><h2>Project team</h2><p>Keerthana S, Keerthana S, Kevin Petersen, Kirushnapriya, Kiruthika M · Year I, Semester I, Information Technology, Section B · November 2026</p></div>
+</section>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
